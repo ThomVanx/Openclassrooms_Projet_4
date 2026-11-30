@@ -8,7 +8,8 @@ class Round:
                  round_number: int,
                  start_time: datetime = None,
                  end_time: datetime = None,
-                 match_list: list = None):
+                 match_list: list = None
+                 ):
         self.round_number = round_number
         self.start_time = start_time if start_time is not None else datetime.now()
         self.end_time = end_time
