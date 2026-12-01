@@ -1,6 +1,7 @@
 """Tournament"""
 from datetime import datetime
 from models.round import Round
+import uuid
 
 
 class Tournament:
@@ -15,6 +16,7 @@ class Tournament:
                  end_time: datetime = None,
                  player_list: list = None,
                  round_list: list = None,
+                 tournament_id: str = None
                  ):
         self.name = name
         self.place = place
@@ -25,6 +27,7 @@ class Tournament:
         self.end_time = end_time
         self.player_list = player_list if player_list is not None else []
         self.round_list = round_list if round_list is not None else []
+        self.tournament_id = tournament_id if tournament_id is not None else str(uuid.uuid4())
 
     def add_player(self, player):
         self.player_list.append(player)
@@ -74,4 +77,5 @@ class Tournament:
                 "start_time": start_time_to_str,
                 "end_time": end_time_to_str,
                 "player_list": players_to_list,
-                "round_list": rounds_to_list}
+                "round_list": rounds_to_list,
+                "tournament_id": self.tournament_id}
