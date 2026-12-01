@@ -60,3 +60,18 @@ class Tournament:
 
     def set_end_time(self):
         self.end_time = datetime.now()
+
+    def to_dict(self):
+        start_time_to_str = self.start_time.isoformat()
+        end_time_to_str = self.end_time.isoformat() if self.end_time is not None else None
+        players_to_list = [each_player.national_chess_id for each_player in self.player_list]
+        rounds_to_list = [each_round.to_dict() for each_round in self.round_list]
+        return {"name": self.name,
+                "place": self.place,
+                "description": self.description,
+                "round_number_max": self.round_number_max,
+                "round_number_now": self.round_number_now,
+                "start_time": start_time_to_str,
+                "end_time": end_time_to_str,
+                "player_list": players_to_list,
+                "round_list": rounds_to_list}

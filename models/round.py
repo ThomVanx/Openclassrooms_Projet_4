@@ -20,3 +20,12 @@ class Round:
 
     def get_round_name(self):
         return f"Round {self.round_number}"
+
+    def to_dict(self):
+        start_time_to_str = self.start_time.isoformat()
+        end_time_to_str = self.end_time.isoformat() if self.end_time is not None else None
+        matches_to_list = [match.to_list() for match in self.match_list]
+        return {"round_number": self.round_number,
+                "start_time": start_time_to_str,
+                "end_time": end_time_to_str,
+                "match_list": matches_to_list}
