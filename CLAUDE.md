@@ -1,0 +1,90 @@
+# CLAUDE.md – Gestionnaire de tournois d'échecs (projet 4 OpenClassrooms)
+
+## Contexte
+Programme console **hors ligne** pour gérer les tournois d'un club d'échecs.
+Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
+
+## Mode de travail (le plus important)
+- **Ne jamais écrire le code à la place de Tom**, sauf s'il le demande explicitement.
+  Guider avec des questions, des indices et des retours sur ce qu'il propose.
+- Avancer **un seul point à la fois**, avec des messages courts.
+- Expliquer le *pourquoi* des corrections, pas seulement le *quoi*.
+- **Demander confirmation avant de modifier un fichier du projet** :
+  décrire le changement prévu et attendre son accord.
+- À chaque relecture de code : **vérifier les docstrings** et rappeler d'en ajouter s'il en manque.
+- À chaque commit : ajouter un récap au journal d'apprentissage
+  (fait, difficultés et solutions, points à surveiller propres au commit).
+- **Rédiger le message de chaque commit** quand Tom s'apprête à commiter : en français,
+  un titre court (moins de 72 caractères) qui résume le changement principal, une ligne vide,
+  puis une liste à puces des changements.
+- **Garder ce fichier à jour** : dès qu'une décision change l'architecture, les modèles,
+  le format des données ou les conventions, proposer la mise à jour de ce `CLAUDE.md`
+  (avec confirmation de Tom, comme pour tout fichier du projet).
+
+## Lancer le projet (Windows)
+```
+python -m venv env
+.\env\Scripts\Activate.ps1        # ou env\Scripts\activate.bat dans cmd
+pip install -r requirements.txt
+python main.py
+```
+
+## Qualité du code
+```
+flake8                                                   # lit la config du fichier .flake8
+flake8 --format=html --htmldir=flake8_rapport            # rapport exigé par la spec
+```
+- PEP 8, longueur de ligne maximale **119** (fichier `.flake8`).
+- Le dépôt doit contenir `flake8_rapport/` sans erreur, un `README.md` et un `requirements.txt`.
+
+## Architecture
+Pattern **Modèle-Vue-Contrôleur** :
+```
+models/        # données et calculs, aucun affichage (pas de print)
+views/         # affichage et saisie (print, input), aucune logique métier
+controllers/   # enchaîne les actions : appelle les vues, les modèles, la sauvegarde
+storage/       # lecture et écriture des fichiers JSON (write_json, read_json)
+data/          # fichiers de données générés
+main.py        # point d'entrée
+sandbox.py     # brouillon de tests manuels, hors programme final
+```
+
+## Modèles
+- `BaseModel` (`models/base.py`) : classe parent de tous les modèles.
+  Porte `model_id` (`str(uuid.uuid4())` généré seulement s'il n'est pas fourni) et un `to_dict()` de base.
+  Chaque enfant appelle `super().__init__(model_id=model_id)` et réutilise `super().to_dict()` puis `update(...)`.
+- `Player` : `last_name`, `first_name`, `birth_date`, `national_chess_id` (2 lettres + 5 chiffres, ex. AB12345).
+- `Match` : un seul attribut `match_score`, un **tuple de deux listes** `([player, score], [player, score])`.
+  Scores : victoire 1, défaite 0, nul 0.5. `set_match_score(winner)` reçoit un joueur ou `"draw"`.
+- `Round` : `round_number`, `start_time` (automatique), `end_time` (rempli par `set_end_time()`), `match_list`.
+  Le nom (« Round 1 ») est calculé par `get_round_name()`.
+- `Tournament` : `name`, `place`, `description`, `round_number_max` (4 par défaut),
+  `round_number_now` (0 par défaut), `start_time`, `end_time`, `player_list`, `round_list`.
+  Méthodes : `add_player`, `calculate_player_score`, `opponents_played`, `next_round`, `set_end_time`.
+- Tous les modèles ont un `model_id` et une méthode `to_dict()`.
+
+## Décisions de conception
+- **Une info à un seul endroit** : le score d'un joueur et ses adversaires sont *calculés* à partir des matchs, jamais stockés.
+- Listes et valeurs par défaut : paramètre à `None`, puis remplacé dans `__init__` (jamais `[]` en valeur par défaut).
+- Les objets `datetime` restent des `datetime` dans le programme ; conversion en texte (`isoformat()`) seulement à la sauvegarde.
+- Erreurs de valeur : `raise ValueError(...)`, jamais un `return` de message ou un `print` dans un modèle.
+- Docstrings partout (module, classe, méthode, `__init__` compris) : majuscule, point final ;
+  une docstring de classe décrit ce que l'objet représente.
+
+## Données JSON
+- `data/players.json` : un seul fichier, la liste de tous les joueurs.
+- `data/tournaments/<model_id>.json` : un fichier par tournoi, avec ses tours et ses matchs complets.
+- Dans un tournoi ou un match, un joueur est référencé **par son `model_id`** uniquement.
+- Les clés des dictionnaires portent **les mêmes noms que les paramètres des constructeurs**.
+- Fichiers écrits en `utf-8`, avec `ensure_ascii=False` et `indent=4`.
+- Les fichiers JSON sont mis à jour **à chaque modification** des données.
+
+## Conventions de nommage
+- Noms en **anglais**, explicites. Une méthode = un verbe + ce sur quoi elle agit (`save_players`, `add_player`).
+- Ne jamais réutiliser un nom de Python (`id`, `list`, `round`, `tuple`, `type`…).
+- Variable de boucle sur un seul élément : `each_round`, `each_match`, `each_player`.
+- Pas de `_` devant une méthode appelée depuis une autre classe (en Python, `_nom` = usage interne).
+- Pas de getter inutile : un attribut se lit directement (`tournament.name`).
+
+## En cours de refonte
+- Méthodes `save` et `load` dans chaque modèle, qui s'appuient sur `storage/`.

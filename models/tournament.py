@@ -1,11 +1,11 @@
 """Tournament"""
 from datetime import datetime
 from models.round import Round
-import uuid
+from models.base import BaseModel
 
 
-class Tournament:
-
+class Tournament(BaseModel):
+    """A tournament with rounds of matches and players."""
     def __init__(self,
                  name: str,
                  place: str,
@@ -16,8 +16,11 @@ class Tournament:
                  end_time: datetime = None,
                  player_list: list = None,
                  round_list: list = None,
-                 tournament_id: str = None
+                 model_id: str = None
                  ):
+        """Create the tournament with unique id, name, place, description, number of rounds, start and end time,
+           list of players and list of rounds."""
+        super().__init__(model_id=model_id)
         self.name = name
         self.place = place
         self.description = description
@@ -27,34 +30,37 @@ class Tournament:
         self.end_time = end_time
         self.player_list = player_list if player_list is not None else []
         self.round_list = round_list if round_list is not None else []
-        self.tournament_id = tournament_id if tournament_id is not None else str(uuid.uuid4())
 
     def add_player(self, player):
+        """Add a player to the player list."""
         self.player_list.append(player)
 
     def calculate_player_score(self, player):
+        """Calculate a player's score from all the rounds."""
         player_score = 0
         for each_round in self.round_list:
             for each_match in each_round.match_list:
-                if each_match.match_result[0][0] == player:
-                    player_score += each_match.match_result[0][1]
-                elif each_match.match_result[1][0] == player:
-                    player_score += each_match.match_result[1][1]
+                if each_match.match_score[0][0] == player:
+                    player_score += each_match.match_score[0][1]
+                elif each_match.match_score[1][0] == player:
+                    player_score += each_match.match_score[1][1]
 
         return player_score
 
     def opponents_played(self, player):
+        """Return a list of opponents the player has already played against."""
         opponents = []
         for each_round in self.round_list:
             for each_match in each_round.match_list:
-                if each_match.match_result[0][0] == player:
-                    opponents.append(each_match.match_result[1][0])
-                if each_match.match_result[1][0] == player:
-                    opponents.append(each_match.match_result[0][0])
+                if each_match.match_score[0][0] == player:
+                    opponents.append(each_match.match_score[1][0])
+                if each_match.match_score[1][0] == player:
+                    opponents.append(each_match.match_score[0][0])
 
         return opponents
 
     def next_round(self):
+        """Update the current round number. Raise an error if the limit of rounds has been reached."""
         if self.round_number_now < self.round_number_max:
             self.round_number_now += 1
             self.round_list.append(Round(self.round_number_now))
@@ -62,20 +68,23 @@ class Tournament:
             raise ValueError("Impossible d'ajouter un nouveau tour, le tournoi est terminé")
 
     def set_end_time(self):
+        """Set the end time of the tournament."""
         self.end_time = datetime.now()
 
     def to_dict(self):
+        """Convert tournament information into a dictionary."""
+        result = super().to_dict()
         start_time_to_str = self.start_time.isoformat()
         end_time_to_str = self.end_time.isoformat() if self.end_time is not None else None
-        players_to_list = [each_player.national_chess_id for each_player in self.player_list]
+        players_to_list = [each_player.model_id for each_player in self.player_list]
         rounds_to_list = [each_round.to_dict() for each_round in self.round_list]
-        return {"name": self.name,
-                "place": self.place,
-                "description": self.description,
-                "round_number_max": self.round_number_max,
-                "round_number_now": self.round_number_now,
-                "start_time": start_time_to_str,
-                "end_time": end_time_to_str,
-                "player_list": players_to_list,
-                "round_list": rounds_to_list,
-                "tournament_id": self.tournament_id}
+        result.update({"name": self.name,
+                       "place": self.place,
+                       "description": self.description,
+                       "round_number_max": self.round_number_max,
+                       "round_number_now": self.round_number_now,
+                       "start_time": start_time_to_str,
+                       "end_time": end_time_to_str,
+                       "player_list": players_to_list,
+                       "round_list": rounds_to_list})
+        return result
