@@ -1,5 +1,6 @@
 """Player"""
 from models.base import BaseModel
+from storage.json_storage import write_json, read_json
 
 
 class Player(BaseModel):
@@ -26,3 +27,17 @@ class Player(BaseModel):
                        "birth_date": self.birth_date,
                        "national_chess_id": self.national_chess_id})
         return result
+
+    def save(self):
+        """Save player information in a json file named players."""
+        old_players_data = read_json("players.json")
+        new_players_data = [player for player in old_players_data if player["model_id"] != self.model_id]
+        new_players_data.append(self.to_dict())
+        write_json(new_players_data, "players.json")
+
+    @classmethod
+    def load_all(cls):
+        "Return a list of players from the file 'player.json'."
+        players_data = read_json("players.json")
+        player_list = [cls(**player) for player in players_data]
+        return player_list

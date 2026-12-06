@@ -2,6 +2,7 @@
 from datetime import datetime
 from models.round import Round
 from models.base import BaseModel
+from storage.json_storage import write_json
 
 
 class Tournament(BaseModel):
@@ -88,3 +89,8 @@ class Tournament(BaseModel):
                        "player_list": players_to_list,
                        "round_list": rounds_to_list})
         return result
+
+    def save(self):
+        """Save tournament information in a json file using model_id as name."""
+        data_path = f"tournaments/{self.model_id}.json"
+        write_json(self.to_dict(), data_path)
