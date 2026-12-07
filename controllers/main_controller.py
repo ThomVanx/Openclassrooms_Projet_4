@@ -24,6 +24,27 @@ class MainController:
             elif choice == "2":
                 players_list = Player.load_all()
                 self.player_view.show_players(players_list)
+            elif choice == "3":
+                players_list = Player.load_all()
+                self.player_view.return_to_menu(players_list)
+                self.player_view.show_players(players_list)
+                user_input = self.player_view.input_for_modify_player(players_list)
+                if user_input != 0:
+                    selected_player = players_list[user_input - 1]
+                    modified_player_data = self.player_view.input_for_player()
+                    modified_player = Player(**modified_player_data)
+                    modified_player.model_id = selected_player.model_id
+                    modified_player.save()
+                    self.player_view.player_modified()
+            elif choice == "4":
+                players_list = Player.load_all()
+                self.player_view.return_to_menu(players_list)
+                self.player_view.show_players(players_list)
+                user_input = self.player_view.input_for_modify_player(players_list)
+                if user_input != 0:
+                    selected_player = players_list[user_input - 1]
+                    selected_player.remove()
+                    self.player_view.player_removed()
             elif choice == "0":
                 break
             else:

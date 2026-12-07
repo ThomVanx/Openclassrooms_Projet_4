@@ -9,6 +9,10 @@ Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
   Guider avec des questions, des indices et des retours sur ce qu'il propose.
 - Avancer **un seul point à la fois**, avec des messages courts.
 - Expliquer le *pourquoi* des corrections, pas seulement le *quoi*.
+- Expliquer un concept avec un **exemple concret sans rapport avec le projet**, et montrer son résultat
+  expliqué (sans demander à Tom de l'exécuter). Tom l'applique ensuite lui-même dans son code.
+- Avancer par **petites fonctionnalités complètes de bout en bout** (vue → contrôleur → modèle → sauvegarde),
+  plutôt que de construire toutes les fondations avant le reste.
 - **Demander confirmation avant de modifier un fichier du projet** :
   décrire le changement prévu et attendre son accord.
 - À chaque relecture de code : **vérifier les docstrings** et rappeler d'en ajouter s'il en manque.
@@ -42,11 +46,14 @@ Pattern **Modèle-Vue-Contrôleur** :
 ```
 models/        # données et calculs, aucun affichage (pas de print)
 views/         # affichage et saisie (print, input), aucune logique métier
+  main_menu_view.py   # MainMenuView : ask_choice(), show_invalid_choice()
+  player_view.py      # PlayerView : saisie d'un joueur, confirmation, liste numérotée
 controllers/   # enchaîne les actions : appelle les vues, les modèles, la sauvegarde
+  main_controller.py  # MainController : boucle du menu principal (run)
 storage/       # lecture et écriture des fichiers JSON (write_json, read_json)
-data/          # fichiers de données générés
-main.py        # point d'entrée
-sandbox.py     # brouillon de tests manuels, hors programme final
+data/          # fichiers de données générés (ignoré par git)
+main.py        # point d'entrée : MainController().run() sous if __name__ == "__main__"
+sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par git)
 ```
 
 ## Modèles
@@ -62,6 +69,12 @@ sandbox.py     # brouillon de tests manuels, hors programme final
   `round_number_now` (0 par défaut), `start_time`, `end_time`, `player_list`, `round_list`.
   Méthodes : `add_player`, `calculate_player_score`, `opponents_played`, `next_round`, `set_end_time`.
 - Tous les modèles ont un `model_id` et une méthode `to_dict()`.
+
+## Vues et contrôleurs
+- Le choix du menu reste un **texte** (`"1"`, `"2"`, `"0"`) : pas de `int()`, un `else` gère les saisies invalides.
+- Une saisie vide est **redemandée** dans la vue (boucle `while`), jamais un `raise` qui ferait planter le programme.
+- La vue renvoie un dictionnaire dont les clés sont les paramètres du modèle : le contrôleur fait `Player(**data)`.
+- Les joueurs sont chargés une seule fois puis partagés (un même objet `Player` partout).
 
 ## Décisions de conception
 - **Une info à un seul endroit** : le score d'un joueur et ses adversaires sont *calculés* à partir des matchs, jamais stockés.
@@ -80,11 +93,21 @@ sandbox.py     # brouillon de tests manuels, hors programme final
 - Les fichiers JSON sont mis à jour **à chaque modification** des données.
 
 ## Conventions de nommage
+- Code **et textes affichés à l'utilisateur** en **anglais** (choix de Tom, pour pratiquer).
+  Seuls les noms des tours restent « Round 1 », « Round 2 »… comme l'impose la spec.
 - Noms en **anglais**, explicites. Une méthode = un verbe + ce sur quoi elle agit (`save_players`, `add_player`).
 - Ne jamais réutiliser un nom de Python (`id`, `list`, `round`, `tuple`, `type`…).
 - Variable de boucle sur un seul élément : `each_round`, `each_match`, `each_player`.
 - Pas de `_` devant une méthode appelée depuis une autre classe (en Python, `_nom` = usage interne).
+  Le `_` est réservé aux méthodes internes, comme `PlayerView._ask_not_empty`.
 - Pas de getter inutile : un attribut se lit directement (`tournament.name`).
 
-## En cours de refonte
-- Méthodes `save` et `load` dans chaque modèle, qui s'appuient sur `storage/`.
+## Sauvegarde et chargement
+- `Player.save()` : relit `players.json`, retire l'ancienne version du joueur, ajoute la nouvelle, réécrit.
+- `Player.load_all()` : `@classmethod`, recrée les joueurs avec `cls(**data)`.
+- `Tournament.save()` : écrit `data/tournaments/<model_id>.json` en entier.
+
+## À venir
+- Modifier et supprimer un joueur (menu principal).
+- Chargement des tournois : `from_dict` par modèle, joueurs retrouvés via un dictionnaire `{model_id: player}`
+  construit à partir de la liste de joueurs déjà chargée (reçue en paramètre, jamais rechargée).

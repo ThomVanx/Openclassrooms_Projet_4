@@ -8,6 +8,8 @@ class MainMenuView:
         """Display the main menu choices and ask for choice."""
         print("1. Add player")
         print("2. List players")
+        print("3. Change player info")
+        print("4. Remove player")
         print("0. Quit")
         return input("Select an option: ")
 

@@ -35,9 +35,15 @@ class Player(BaseModel):
         new_players_data.append(self.to_dict())
         write_json(new_players_data, "players.json")
 
+    def remove(self):
+        """Remove player information in a json file named players."""
+        old_players_data = read_json("players.json")
+        new_players_data = [player for player in old_players_data if player["model_id"] != self.model_id]
+        write_json(new_players_data, "players.json")
+
     @classmethod
     def load_all(cls):
-        "Return a list of players from the file 'player.json'."
+        """Return a list of players from the file 'players.json'."""
         players_data = read_json("players.json")
         player_list = [cls(**player) for player in players_data]
         return player_list
