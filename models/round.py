@@ -28,7 +28,7 @@ class Round(BaseModel):
         return f"Round {self.round_number}"
 
     def to_dict(self):
-        """Convert round information into a dictionary"""
+        """Convert round information into a dictionary."""
         result = super().to_dict()
         start_time_to_str = self.start_time.isoformat()
         end_time_to_str = self.end_time.isoformat() if self.end_time is not None else None

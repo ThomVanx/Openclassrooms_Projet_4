@@ -1,0 +1,16 @@
+"""Main Menu View"""
+
+
+class MainMenuView:
+    """Display the application main menu."""
+
+    def ask_choice(self):
+        """Display the main menu choices and ask for choice."""
+        print("1. Add player")
+        print("2. List players")
+        print("0. Quit")
+        return input("Select an option: ")
+
+    def show_invalid_choice(self):
+        """Display error message if the input is wrong."""
+        print("Invalid option, please try again.")
