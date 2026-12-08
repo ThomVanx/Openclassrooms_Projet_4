@@ -10,6 +10,7 @@ class MainMenuView:
         print("2. List players")
         print("3. Change player info")
         print("4. Remove player")
+        print("5. Create tournament")
         print("0. Quit")
         return input("Select an option: ")
 

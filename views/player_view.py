@@ -1,16 +1,9 @@
 """Player View"""
+from views.base_view import BaseView
 
 
-class PlayerView:
-    """Display the player registration menu."""
-
-    def _ask_not_empty(self, question):
-        """Ask a question until the user gives a non-empty answer."""
-        answer = input(question)
-        while not answer:
-            print("This field cannot be empty.")
-            answer = input(question)
-        return answer
+class PlayerView(BaseView):
+    """Display the player management menu."""
 
     def input_for_player(self):
         """Ask for the player information and return it in a dictionary."""
@@ -26,36 +19,23 @@ class PlayerView:
         if not players:
             print("No players registered")
         else:
+            print("Players registered:")
             for number, player in enumerate(players, start=1):
                 print(f"{number}. {player.last_name} - {player.first_name} - "
                       f"{player.birth_date} - {player.national_chess_id}")
 
-    def input_for_modify_player(self, player_list):
-        """Ask which player in the list the user wants to modify or delete"""
-        while True:
-            answer = self._ask_not_empty("Select a player: ")
-            try:
-                number = int(answer)
-            except ValueError:
-                print("Please enter a number.")
-                continue
-            if 0 <= number <= len(player_list):
-                return number
-            print("Invalid number.")
-
-    def return_to_menu(self, player_list):
-        """Add a print to return to the main menu"""
-        if player_list:
-            print("0. Return")
+    def select_player_number(self, minimum, maximum):
+        """Ask for player number in player list"""
+        return self._ask_for_number("Select player: ", minimum, maximum)
 
     def player_saved(self):
-        """Print confirmation when a player had been added to the database."""
+        """Print confirmation when a player has been added to the database."""
         print("Player registered.")
 
     def player_modified(self):
-        """Print confirmation when a player had been modified in database."""
+        """Print confirmation when a player has been modified in database."""
         print("Player information updated.")
 
     def player_removed(self):
-        """Print confirmation when a player had been removed from the database."""
+        """Print confirmation when a player has been removed from the database."""
         print("Player removed.")
