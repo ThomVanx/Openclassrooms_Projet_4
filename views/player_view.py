@@ -17,7 +17,7 @@ class PlayerView(BaseView):
     def show_players(self, players):
         """Display a list of all the players registered in the database with a number."""
         if not players:
-            print("No players registered")
+            print("No players registered.")
         else:
             print("Players registered:")
             for number, player in enumerate(players, start=1):

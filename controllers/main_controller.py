@@ -53,6 +53,10 @@ class MainController:
                 new_tournament = Tournament(**new_tournament_data)
                 new_tournament.save()
                 self.tournament_view.tournament_saved()
+            elif choice == "6":
+                players_list = Player.load_all()
+                tournaments_list = Tournament.load_all(players_list)
+                self.tournament_view.show_tournaments(tournaments_list)
             elif choice == "0":
                 break
             else:

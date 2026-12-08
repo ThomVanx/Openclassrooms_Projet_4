@@ -2,7 +2,7 @@
 from datetime import datetime
 from models.round import Round
 from models.base import BaseModel
-from storage.json_storage import write_json
+from storage.json_storage import write_json, read_all_json
 
 
 class Tournament(BaseModel):
@@ -94,3 +94,18 @@ class Tournament(BaseModel):
         """Save tournament information in a json file using model_id as name."""
         data_path = f"tournaments/{self.model_id}.json"
         write_json(self.to_dict(), data_path)
+
+    @classmethod
+    def from_dict(cls, data, players_by_id):
+        """Create tournament from a dictionary and a player by id dictionary."""
+        data["start_time"] = datetime.fromisoformat(data["start_time"])
+        data["end_time"] = datetime.fromisoformat(data["end_time"]) if data["end_time"] is not None else None
+        data["player_list"] = [players_by_id[player_id] for player_id in data["player_list"]]
+        return cls(**data)
+
+    @classmethod
+    def load_all(cls, players):
+        """Create all tournaments in the folder data/tournaments."""
+        players_by_id = {player.model_id: player for player in players}
+        tournaments_data = read_all_json("tournaments")
+        return [cls.from_dict(tournament_data, players_by_id) for tournament_data in tournaments_data]

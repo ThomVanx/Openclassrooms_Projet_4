@@ -19,3 +19,10 @@ def read_json(path):
             return json.load(file)
     else:
         return []
+
+
+def read_all_json(folder):
+    """Use a folder name in data folder to read all the json files it contains and return a list."""
+    folder_path = os.path.join("data", folder)
+    file_list = os.listdir(folder_path) if os.path.exists(folder_path) else []
+    return [read_json(os.path.join(folder, file)) for file in file_list]

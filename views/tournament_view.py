@@ -13,6 +13,16 @@ class TournamentView(BaseView):
                 "round_number_max": self._ask_for_number("Enter the number of rounds: ", 1)
                 }
 
+    def show_tournaments(self, tournaments):
+        """Display a list of all the tournaments registered in the database with a number."""
+        if not tournaments:
+            print("No tournaments found.")
+        else:
+            print("Tournaments registered:")
+            for number, tournament in enumerate(tournaments, start=1):
+                print(f"{number}. {tournament.name} - {tournament.place} - "
+                      f"{tournament.description} - {tournament.start_time.strftime('%d/%m/%Y %H:%M')}")
+
     def tournament_saved(self):
         """Print confirmation when a tournament has been added to the database."""
         print("The tournament has been created.")

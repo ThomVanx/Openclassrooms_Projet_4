@@ -13,6 +13,8 @@ Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
   expliqué (sans demander à Tom de l'exécuter). Tom l'applique ensuite lui-même dans son code.
 - Avancer par **petites fonctionnalités complètes de bout en bout** (vue → contrôleur → modèle → sauvegarde),
   plutôt que de construire toutes les fondations avant le reste.
+- Écrire les méthodes **dans l'ordre où les données circulent** (ex. : lire le fichier → obtenir le dictionnaire
+  → le transformer en objet), jamais en commençant par une étape dont l'entrée n'existe pas encore.
 - **Demander confirmation avant de modifier un fichier du projet** :
   décrire le changement prévu et attendre son accord.
 - À chaque relecture de code : **vérifier les docstrings** et rappeler d'en ajouter s'il en manque.
@@ -22,8 +24,8 @@ Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
   un titre court (moins de 72 caractères) qui résume le changement principal, une ligne vide,
   puis une liste à puces des changements.
 - **Garder ce fichier à jour** : dès qu'une décision change l'architecture, les modèles,
-  le format des données ou les conventions, proposer la mise à jour de ce `CLAUDE.md`
-  (avec confirmation de Tom, comme pour tout fichier du projet).
+  le format des données ou les conventions, mettre à jour ce `CLAUDE.md` **directement, sans demander**
+  (exception à la règle de confirmation), de préférence avant que Tom ne commite.
 
 ## Lancer le projet (Windows)
 ```
@@ -46,11 +48,13 @@ Pattern **Modèle-Vue-Contrôleur** :
 ```
 models/        # données et calculs, aucun affichage (pas de print)
 views/         # affichage et saisie (print, input), aucune logique métier
+  base_view.py        # BaseView : _ask_not_empty, _ask_for_number(question, minimum=0, maximum=None), return_to_menu
   main_menu_view.py   # MainMenuView : ask_choice(), show_invalid_choice()
-  player_view.py      # PlayerView : saisie d'un joueur, confirmation, liste numérotée
+  player_view.py      # PlayerView(BaseView) : saisie, liste numérotée, select_player_number, confirmations
+  tournament_view.py  # TournamentView(BaseView) : saisie d'un tournoi, liste numérotée (show_tournaments)
 controllers/   # enchaîne les actions : appelle les vues, les modèles, la sauvegarde
   main_controller.py  # MainController : boucle du menu principal (run)
-storage/       # lecture et écriture des fichiers JSON (write_json, read_json)
+storage/       # lecture et écriture des fichiers JSON (write_json, read_json, read_all_json(folder))
 data/          # fichiers de données générés (ignoré par git)
 main.py        # point d'entrée : MainController().run() sous if __name__ == "__main__"
 sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par git)
@@ -73,6 +77,9 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 ## Vues et contrôleurs
 - Le choix du menu reste un **texte** (`"1"`, `"2"`, `"0"`) : pas de `int()`, un `else` gère les saisies invalides.
 - Une saisie vide est **redemandée** dans la vue (boucle `while`), jamais un `raise` qui ferait planter le programme.
+- Un nombre est demandé avec `_ask_for_number` (`try` / `except ValueError`, limites min/max).
+  La vue garantit un numéro valide : le contrôleur ne revérifie pas les limites.
+- Les choix numérotés proposent `0. Return` pour revenir au menu.
 - La vue renvoie un dictionnaire dont les clés sont les paramètres du modèle : le contrôleur fait `Player(**data)`.
 - Les joueurs sont chargés une seule fois puis partagés (un même objet `Player` partout).
 
@@ -106,8 +113,16 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 - `Player.save()` : relit `players.json`, retire l'ancienne version du joueur, ajoute la nouvelle, réécrit.
 - `Player.load_all()` : `@classmethod`, recrée les joueurs avec `cls(**data)`.
 - `Tournament.save()` : écrit `data/tournaments/<model_id>.json` en entier.
+- `Tournament.load_all(players)` : construit `players_by_id`, lit `read_all_json("tournaments")`,
+  puis `cls.from_dict(tournament_data, players_by_id)` pour chaque dictionnaire.
+- `Tournament.from_dict(data, players_by_id)` : dates avec `datetime.fromisoformat`, joueurs retrouvés par leur `model_id`.
+  Les tours (`round_list`) ne sont pas encore reconvertis en objets `Round`.
+- Affichage des dates : `strftime("%d/%m/%Y %H:%M")`.
+
+## Fonctionnalités du menu principal
+1. Ajouter un joueur · 2. Lister les joueurs · 3. Modifier un joueur · 4. Supprimer un joueur (`Player.remove()`)
+5. Créer un tournoi · 6. Lister les tournois · 0. Quitter
 
 ## À venir
-- Modifier et supprimer un joueur (menu principal).
-- Chargement des tournois : `from_dict` par modèle, joueurs retrouvés via un dictionnaire `{model_id: player}`
-  construit à partir de la liste de joueurs déjà chargée (reçue en paramètre, jamais rechargée).
+- Inscrire des joueurs à un tournoi, lancer les tours, saisir les résultats, algorithme des paires, rapports.
+- `Round.from_dict` et `Match.from_dict` pour recharger les tours et les matchs d'un tournoi.
