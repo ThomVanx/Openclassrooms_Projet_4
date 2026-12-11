@@ -1,5 +1,6 @@
 """Tournament controller"""
 from views.tournament_view import TournamentView
+from views.player_view import PlayerView
 from models.tournament import Tournament
 from models.player import Player
 
@@ -10,6 +11,7 @@ class TournamentController:
     def __init__(self):
         """Create the controller with the tournament view."""
         self.tournament_view = TournamentView()
+        self.player_view = PlayerView()
 
     def create_tournament(self):
         """Create a tournament with user input."""
@@ -28,24 +30,40 @@ class TournamentController:
 
     def select_tournament_from_list(self):
         """Select a tournament from the tournament list to manage with the manage_tournament method."""
-        players_list = Player.load_all()
-        tournaments_list = Tournament.load_all(players_list)
-        self.tournament_view.return_to_menu()
-        self.tournament_view.show_tournaments(tournaments_list)
-        user_input = self.tournament_view.select_tournament_number(0, len(tournaments_list))
-        self.tournament_view.blank()
-        if user_input != 0:
-            selected_tournament = tournaments_list[user_input - 1]
-            self.manage_tournament(selected_tournament)
+        while True:
+            players_list = Player.load_all()
+            tournaments_list = Tournament.load_all(players_list)
+            self.tournament_view.show_tournaments(tournaments_list)
+            user_input = self.tournament_view.select_tournament_number(0, len(tournaments_list))
+            self.tournament_view.blank()
+            if user_input != 0:
+                selected_tournament = tournaments_list[user_input - 1]
+                self.manage_tournament(selected_tournament, players_list)
+            else:
+                break
 
-    def manage_tournament(self, tournament):
+    def register_player(self, tournament, players_list):
+        unregistered_player_list = [player for player in players_list if player not in tournament.player_list]
+        self.player_view.show_players(unregistered_player_list)
+        self.tournament_view.return_to_menu()
+        user_input = self.player_view.select_player_number(0, len(unregistered_player_list))
+        if user_input != 0:
+            selected_player = unregistered_player_list[user_input - 1]
+            tournament.add_player(selected_player)
+            tournament.save()
+            self.player_view.player_registered_tournament()
+        self.player_view.blank()
+
+    def manage_tournament(self, tournament, players_list):
         """Manage the selected tournament."""
         while True:
             choice = self.tournament_view.ask_choice(tournament)
+            self.tournament_view.blank()
             if choice == 1:
-                print("display player list")
+                self.player_view.show_players(tournament.player_list)
+                self.player_view.press_enter_to_exit()
             elif choice == 2:
-                print("register player")
+                self.register_player(tournament, players_list)
             elif choice == 3:
                 print("remove player")
             elif choice == 0:

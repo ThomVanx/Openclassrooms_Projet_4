@@ -19,7 +19,7 @@ class PlayerView(BaseView):
         if not players:
             print("No players registered.")
         else:
-            print("Players registered:")
+            print("Player list:")
             for number, player in enumerate(players, start=1):
                 print(f"{number}. {player.last_name} - {player.first_name} - "
                       f"{player.birth_date} - {player.national_chess_id}")
@@ -41,4 +41,9 @@ class PlayerView(BaseView):
     def player_removed(self):
         """Print confirmation when a player has been removed from the database."""
         print("Player removed.")
+        self.blank()
+
+    def player_registered_tournament(self):
+        """Print confirmation when a player is registered for a tournament."""
+        print("Player registered for this tournament.")
         self.blank()
