@@ -26,3 +26,11 @@ class TournamentView(BaseView):
     def tournament_saved(self):
         """Print confirmation when a tournament has been added to the database."""
         print("The tournament has been created.")
+
+    def select_tournament_number(self, minimum, maximum):
+        """Ask for tournament number in tournament list."""
+        return self._ask_for_number("Select tournament: ", minimum, maximum)
+
+    def show_selected_tournament(self, tournament):
+        """Display the tournament chosen by user."""
+        print(f"Tournament: {tournament.name}")

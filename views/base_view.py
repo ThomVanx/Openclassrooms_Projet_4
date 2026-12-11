@@ -28,3 +28,7 @@ class BaseView:
         """Add a print to return to the main menu"""
         if items:
             print("0. Return")
+
+    def show_invalid_choice(self):
+        """Display error message if the input is wrong."""
+        print("Invalid option, please try again.")

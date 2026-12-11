@@ -1,7 +1,8 @@
 """Main Menu View"""
+from views.base_view import BaseView
 
 
-class MainMenuView:
+class MainMenuView(BaseView):
     """Display the application main menu."""
 
     def ask_choice(self):
@@ -12,9 +13,6 @@ class MainMenuView:
         print("4. Remove player")
         print("5. Create tournament")
         print("6. Show tournaments")
+        print("7. Select tournament")
         print("0. Quit")
-        return input("Select an option: ")
-
-    def show_invalid_choice(self):
-        """Display error message if the input is wrong."""
-        print("Invalid option, please try again.")
+        return self._ask_for_number("Select an option: ", 0, 7)
