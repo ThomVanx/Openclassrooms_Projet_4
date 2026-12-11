@@ -16,6 +16,7 @@ class TournamentController:
         new_tournament_data = self.tournament_view.input_for_tournament()
         new_tournament = Tournament(**new_tournament_data)
         new_tournament.save()
+        self.tournament_view.blank()
         self.tournament_view.tournament_saved()
 
     def show_tournaments_list(self):
@@ -23,19 +24,29 @@ class TournamentController:
         players_list = Player.load_all()
         tournaments_list = Tournament.load_all(players_list)
         self.tournament_view.show_tournaments(tournaments_list)
+        self.tournament_view.press_enter_to_exit()
 
     def select_tournament_from_list(self):
         """Select a tournament from the tournament list to manage with the manage_tournament method."""
         players_list = Player.load_all()
         tournaments_list = Tournament.load_all(players_list)
-        self.tournament_view.return_to_menu(tournaments_list)
+        self.tournament_view.return_to_menu()
         self.tournament_view.show_tournaments(tournaments_list)
         user_input = self.tournament_view.select_tournament_number(0, len(tournaments_list))
+        self.tournament_view.blank()
         if user_input != 0:
             selected_tournament = tournaments_list[user_input - 1]
-            self.tournament_view.show_selected_tournament(selected_tournament)
             self.manage_tournament(selected_tournament)
 
     def manage_tournament(self, tournament):
         """Manage the selected tournament."""
-        pass
+        while True:
+            choice = self.tournament_view.ask_choice(tournament)
+            if choice == 1:
+                print("display player list")
+            elif choice == 2:
+                print("register player")
+            elif choice == 3:
+                print("remove player")
+            elif choice == 0:
+                break

@@ -24,11 +24,20 @@ class BaseView:
                 return number
             print("Invalid number.")
 
-    def return_to_menu(self, items):
-        """Add a print to return to the main menu"""
-        if items:
-            print("0. Return")
-
     def show_invalid_choice(self):
         """Display error message if the input is wrong."""
         print("Invalid option, please try again.")
+
+    def blank(self):
+        """Blank line"""
+        print("")
+
+    def return_to_menu(self):
+        """Display return to menu option."""
+        print("0. Return to menu")
+        self.blank()
+
+    def press_enter_to_exit(self):
+        """Input to exit from current display."""
+        input("Press [enter] to exit")
+        self.blank()

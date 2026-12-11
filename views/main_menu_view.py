@@ -7,6 +7,7 @@ class MainMenuView(BaseView):
 
     def ask_choice(self):
         """Display the main menu choices and ask for choice."""
+        print("--- MAIN MENU ---")
         print("1. Add player")
         print("2. List players")
         print("3. Change player info")
@@ -15,4 +16,5 @@ class MainMenuView(BaseView):
         print("6. Show tournaments")
         print("7. Select tournament")
         print("0. Quit")
+        print("")
         return self._ask_for_number("Select an option: ", 0, 7)

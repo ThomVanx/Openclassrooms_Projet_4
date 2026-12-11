@@ -22,15 +22,22 @@ class TournamentView(BaseView):
             for number, tournament in enumerate(tournaments, start=1):
                 print(f"{number}. {tournament.name} - {tournament.place} - "
                       f"{tournament.description} - {tournament.start_time.strftime('%d/%m/%Y %H:%M')}")
+        self.blank()
 
     def tournament_saved(self):
         """Print confirmation when a tournament has been added to the database."""
         print("The tournament has been created.")
+        self.blank()
 
     def select_tournament_number(self, minimum, maximum):
         """Ask for tournament number in tournament list."""
         return self._ask_for_number("Select tournament: ", minimum, maximum)
 
-    def show_selected_tournament(self, tournament):
-        """Display the tournament chosen by user."""
+    def ask_choice(self, tournament):
         print(f"Tournament: {tournament.name}")
+        print("1. Show registered players")
+        print("2. Register player")
+        print("3. Remove player")
+        print("0. Return")
+        self.blank()
+        return self._ask_for_number("Select an option: ", 0, 3)

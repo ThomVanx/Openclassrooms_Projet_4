@@ -31,11 +31,14 @@ class PlayerView(BaseView):
     def player_saved(self):
         """Print confirmation when a player has been added to the database."""
         print("Player registered.")
+        self.blank()
 
     def player_modified(self):
         """Print confirmation when a player has been modified in database."""
         print("Player information updated.")
+        self.blank()
 
     def player_removed(self):
         """Print confirmation when a player has been removed from the database."""
         print("Player removed.")
+        self.blank()

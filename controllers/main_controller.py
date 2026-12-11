@@ -17,6 +17,7 @@ class MainController:
         """Show the main menu until the user quits."""
         while True:
             choice = self.main_menu_view.ask_choice()
+            self.main_menu_view.blank()
             if choice == 1:
                 self.player_controller.add_player()
             elif choice == 2:
