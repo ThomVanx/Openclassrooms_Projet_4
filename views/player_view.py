@@ -17,12 +17,14 @@ class PlayerView(BaseView):
     def show_players(self, players):
         """Display a list of all the players registered in the database with a number."""
         if not players:
-            print("No players registered.")
+            print("No player in the list.")
+            self.blank()
         else:
             print("Player list:")
             for number, player in enumerate(players, start=1):
                 print(f"{number}. {player.last_name} - {player.first_name} - "
                       f"{player.birth_date} - {player.national_chess_id}")
+            self.blank()
 
     def select_player_number(self, minimum, maximum):
         """Ask for player number in player list"""
@@ -46,4 +48,9 @@ class PlayerView(BaseView):
     def player_registered_tournament(self):
         """Print confirmation when a player is registered for a tournament."""
         print("Player registered for this tournament.")
+        self.blank()
+
+    def player_unregistered_tournament(self):
+        """Print confirmation when a player is unregistered from a tournament."""
+        print("Player unregistered.")
         self.blank()

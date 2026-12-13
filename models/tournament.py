@@ -36,6 +36,14 @@ class Tournament(BaseModel):
         """Add a player to the player list."""
         self.player_list.append(player)
 
+    def remove_player(self, player_index):
+        """Remove a player from player list with his index in the list."""
+        self.player_list.pop(player_index)
+
+    def player_number_odd(self):
+        """Return True if there's an odd number of players."""
+        return len(self.player_list) % 2 != 0
+
     def calculate_player_score(self, player):
         """Calculate a player's score from all the rounds."""
         player_score = 0

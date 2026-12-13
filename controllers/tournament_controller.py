@@ -43,16 +43,40 @@ class TournamentController:
                 break
 
     def register_player(self, tournament, players_list):
-        unregistered_player_list = [player for player in players_list if player not in tournament.player_list]
-        self.player_view.show_players(unregistered_player_list)
+        """Register a player in the tournament."""
+        if tournament.round_number_now == 0:
+            unregistered_player_list = [player for player in players_list if player not in tournament.player_list]
+            self.player_view.show_players(unregistered_player_list)
+            self.tournament_view.return_to_menu()
+            user_input = self.player_view.select_player_number(0, len(unregistered_player_list))
+            if user_input != 0:
+                selected_player = unregistered_player_list[user_input - 1]
+                tournament.add_player(selected_player)
+                tournament.save()
+                self.player_view.player_registered_tournament()
+        else:
+            self.tournament_view.cannot_manage_players()
+
+    def unregister_player(self, tournament):
+        """Unregister a player from the tournament."""
+        self.player_view.show_players(tournament.player_list)
         self.tournament_view.return_to_menu()
-        user_input = self.player_view.select_player_number(0, len(unregistered_player_list))
-        if user_input != 0:
-            selected_player = unregistered_player_list[user_input - 1]
-            tournament.add_player(selected_player)
-            tournament.save()
-            self.player_view.player_registered_tournament()
-        self.player_view.blank()
+        user_input = self.player_view.select_player_number(0, len(tournament.player_list))
+        if tournament.round_number_now == 0:
+            if user_input != 0:
+                tournament.remove_player(user_input - 1)
+                tournament.save()
+                self.player_view.player_unregistered_tournament()
+        else:
+            self.tournament_view.cannot_manage_players()
+
+    def start_next_round(self, tournament):
+        if tournament.player_number_odd():
+            self.tournament_view.player_number_odd()
+        elif len(tournament.player_list) == 0:
+            self.player_view.show_players(tournament.player_list)
+        else:
+            print("next round")
 
     def manage_tournament(self, tournament, players_list):
         """Manage the selected tournament."""
@@ -65,6 +89,8 @@ class TournamentController:
             elif choice == 2:
                 self.register_player(tournament, players_list)
             elif choice == 3:
-                print("remove player")
+                self.unregister_player(tournament)
+            elif choice == 4:
+                self.start_next_round(tournament)
             elif choice == 0:
                 break

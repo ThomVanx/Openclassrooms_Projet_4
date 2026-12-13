@@ -33,12 +33,23 @@ class TournamentView(BaseView):
         """Ask for tournament number in tournament list."""
         return self._ask_for_number("Select tournament: ", minimum, maximum)
 
+    def cannot_manage_players(self):
+        """Print a message when the user tries to manage players when tournament has begun."""
+        print("The tournament has already begun, can't manage players anymore.")
+        self.blank()
+
+    def player_number_odd(self):
+        """Print a message when the number of player in player list is odd."""
+        print("The number of players must be even to start the tournament.")
+        self.blank()
+
     def ask_choice(self, tournament):
         """Display the tournament menu choices and ask for choice."""
         print(f"Tournament: {tournament.name}")
         print("1. Show registered players")
         print("2. Register player")
         print("3. Remove player")
+        print("4. Start next round")
         print("0. Return")
         self.blank()
-        return self._ask_for_number("Select an option: ", 0, 3)
+        return self._ask_for_number("Select an option: ", 0, 4)
