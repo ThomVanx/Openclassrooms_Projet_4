@@ -1,7 +1,10 @@
 """Tournament"""
+import random
 from datetime import datetime
+
 from models.round import Round
 from models.base import BaseModel
+from models.match import Match
 from storage.json_storage import write_json, read_all_json
 
 
@@ -103,12 +106,22 @@ class Tournament(BaseModel):
         data_path = f"tournaments/{self.model_id}.json"
         write_json(self.to_dict(), data_path)
 
+    def matchmaking(self):
+        """Matchmaking for the first round of the tournament. Return a list of matches."""
+        match_list = []
+        shuffled_list = list(self.player_list)
+        random.shuffle(shuffled_list)
+        for i in range(0, len(shuffled_list), 2):
+            match_list.append(Match(shuffled_list[i], shuffled_list[i + 1]))
+        return match_list
+
     @classmethod
     def from_dict(cls, data, players_by_id):
         """Create tournament from a dictionary and a player by id dictionary."""
         data["start_time"] = datetime.fromisoformat(data["start_time"])
         data["end_time"] = datetime.fromisoformat(data["end_time"]) if data["end_time"] is not None else None
         data["player_list"] = [players_by_id[player_id] for player_id in data["player_list"]]
+        data["round_list"] = [Round.from_dict(round_data, players_by_id) for round_data in data["round_list"]]
         return cls(**data)
 
     @classmethod

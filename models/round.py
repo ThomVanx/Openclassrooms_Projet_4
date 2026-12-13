@@ -1,6 +1,7 @@
 """Round"""
 from datetime import datetime
 from models.base import BaseModel
+from models.match import Match
 
 
 class Round(BaseModel):
@@ -38,3 +39,11 @@ class Round(BaseModel):
                        "end_time": end_time_to_str,
                        "match_list": matches_to_list})
         return result
+
+    @classmethod
+    def from_dict(cls, data, players_by_id):
+        """Create round from data."""
+        data["start_time"] = datetime.fromisoformat(data["start_time"])
+        data["end_time"] = datetime.fromisoformat(data["end_time"]) if data["end_time"] is not None else None
+        data["match_list"] = [Match.from_dict(match_data, players_by_id) for match_data in data["match_list"]]
+        return cls(**data)

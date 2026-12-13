@@ -33,3 +33,13 @@ class Match(BaseModel):
                                        [self.match_score[1][0].model_id, self.match_score[1][1]])
                        })
         return result
+
+    @classmethod
+    def from_dict(cls, data, players_by_id):
+        """Create match from data."""
+        player1 = players_by_id[data["match_score"][0][0]]
+        player2 = players_by_id[data["match_score"][1][0]]
+        match_object = cls(player1, player2, model_id=data["model_id"])
+        match_object.match_score[0][1] = data["match_score"][0][1]
+        match_object.match_score[1][1] = data["match_score"][1][1]
+        return match_object

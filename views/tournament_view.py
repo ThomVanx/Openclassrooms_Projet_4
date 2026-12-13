@@ -43,6 +43,16 @@ class TournamentView(BaseView):
         print("The number of players must be even to start the tournament.")
         self.blank()
 
+    def show_round_info(self, tournament):
+        """Print the current round information."""
+        current_round = tournament.round_list[-1]
+        print(current_round.get_round_name())
+        for each_match in current_round.match_list:
+            player1 = each_match.match_score[0][0]
+            player2 = each_match.match_score[1][0]
+            print(f"{player1.last_name} {player1.first_name} against {player2.last_name} {player2.first_name}")
+        self.blank()
+
     def ask_choice(self, tournament):
         """Display the tournament menu choices and ask for choice."""
         print(f"Tournament: {tournament.name}")

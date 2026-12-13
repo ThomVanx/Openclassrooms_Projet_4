@@ -15,6 +15,9 @@ Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
   plutôt que de construire toutes les fondations avant le reste.
 - Écrire les méthodes **dans l'ordre où les données circulent** (ex. : lire le fichier → obtenir le dictionnaire
   → le transformer en objet), jamais en commençant par une étape dont l'entrée n'existe pas encore.
+- **Ne jamais faire écrire un appel à une méthode qui n'existe pas encore.** Pour des objets imbriqués
+  (tournoi → tours → matchs), commencer par la plus petite brique, qui n'utilise que des choses existantes
+  (ex. : `Match.from_dict`, puis `Round.from_dict`, puis la ligne dans `Tournament.from_dict`).
 - **Demander confirmation avant de modifier un fichier du projet** :
   décrire le changement prévu et attendre son accord.
 - À chaque relecture de code : **vérifier les docstrings** et rappeler d'en ajouter s'il en manque.
@@ -83,6 +86,14 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 - La vue renvoie un dictionnaire dont les clés sont les paramètres du modèle : le contrôleur fait `Player(**data)`.
 - Les joueurs sont chargés une seule fois puis partagés (un même objet `Player` partout).
 
+## Contrôleurs
+- `MainController` : boucle du menu principal, délègue à `PlayerController` (choix 1-4) et `TournamentController` (5-7).
+- `PlayerController` : actions sans boucle (add_player, show_player_list, change_player_info, remove_player).
+- `TournamentController` : create_tournament, show_tournaments_list, select_tournament_from_list (charge les joueurs
+  UNE fois et les transmet), manage_tournament(tournament, players_list) = sous-menu (voir, inscrire, désinscrire,
+  lancer le tour suivant). Inscriptions bloquées dès que `round_number_now > 0`.
+- `Tournament.matchmaking()` : copie mélangée des joueurs, paires deux par deux (premier tour).
+
 ## Décisions de conception
 - **Une info à un seul endroit** : le score d'un joueur et ses adversaires sont *calculés* à partir des matchs, jamais stockés.
 - Listes et valeurs par défaut : paramètre à `None`, puis remplacé dans `__init__` (jamais `[]` en valeur par défaut).
@@ -116,7 +127,8 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 - `Tournament.load_all(players)` : construit `players_by_id`, lit `read_all_json("tournaments")`,
   puis `cls.from_dict(tournament_data, players_by_id)` pour chaque dictionnaire.
 - `Tournament.from_dict(data, players_by_id)` : dates avec `datetime.fromisoformat`, joueurs retrouvés par leur `model_id`.
-  Les tours (`round_list`) ne sont pas encore reconvertis en objets `Round`.
+  Les tours sont recréés avec `Round.from_dict`, qui recrée ses matchs avec `Match.from_dict`
+  (joueurs retrouvés dans `players_by_id`, scores remis après le constructeur, même `model_id`).
 - Affichage des dates : `strftime("%d/%m/%Y %H:%M")`.
 
 ## Fonctionnalités du menu principal
@@ -124,5 +136,5 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 5. Créer un tournoi · 6. Lister les tournois · 0. Quitter
 
 ## À venir
-- Inscrire des joueurs à un tournoi, lancer les tours, saisir les résultats, algorithme des paires, rapports.
-- `Round.from_dict` et `Match.from_dict` pour recharger les tours et les matchs d'un tournoi.
+- Saisir les résultats et terminer un tour, algorithme des paires par points (tours 2+), fin du tournoi et classement,
+  rapports, README et rapport flake8-html. Le cours détaillé est dans le doc « Projet 4 – Cours pour terminer ».

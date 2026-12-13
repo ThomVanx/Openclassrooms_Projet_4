@@ -76,7 +76,10 @@ class TournamentController:
         elif len(tournament.player_list) == 0:
             self.player_view.show_players(tournament.player_list)
         else:
-            print("next round")
+            tournament.next_round()
+            tournament.round_list[-1].match_list = tournament.matchmaking()
+            tournament.save()
+            self.tournament_view.show_round_info(tournament)
 
     def manage_tournament(self, tournament, players_list):
         """Manage the selected tournament."""
