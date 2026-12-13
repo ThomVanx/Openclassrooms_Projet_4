@@ -110,13 +110,28 @@ class Tournament(BaseModel):
         data_path = f"tournaments/{self.model_id}.json"
         write_json(self.to_dict(), data_path)
 
+    def sorted_players(self):
+        """Return a sorted list of players based on their score."""
+        sorted_list = list(self.player_list)
+        random.shuffle(sorted_list)
+        return sorted(sorted_list, key=self.calculate_player_score, reverse=True)
+
     def matchmaking(self):
-        """Matchmaking for the first round of the tournament. Return a list of matches."""
+        """Matchmaking for the round. Return a list of matches."""
         match_list = []
-        shuffled_list = list(self.player_list)
-        random.shuffle(shuffled_list)
-        for i in range(0, len(shuffled_list), 2):
-            match_list.append(Match(shuffled_list[i], shuffled_list[i + 1]))
+        remaining = self.sorted_players()
+        while remaining:
+            player1 = remaining.pop(0)
+            already_played = self.opponents_played(player1)
+            player2 = None
+            for candidate in remaining:
+                if candidate not in already_played:
+                    player2 = candidate
+                    break
+            if not player2:
+                player2 = remaining[0]
+            remaining.remove(player2)
+            match_list.append(Match(player1, player2))
         return match_list
 
     @classmethod
