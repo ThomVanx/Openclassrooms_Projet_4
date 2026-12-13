@@ -71,7 +71,11 @@ class TournamentController:
             self.tournament_view.cannot_manage_players()
 
     def start_next_round(self, tournament):
-        if tournament.player_number_odd():
+        """Start the next round of the tournament."""
+        current_round = tournament.current_round()
+        if current_round and not current_round.end_time:
+            self.tournament_view.show_round_not_finished()
+        elif tournament.player_number_odd():
             self.tournament_view.player_number_odd()
         elif len(tournament.player_list) == 0:
             self.player_view.show_players(tournament.player_list)
@@ -95,5 +99,31 @@ class TournamentController:
                 self.unregister_player(tournament)
             elif choice == 4:
                 self.start_next_round(tournament)
+            elif choice == 5:
+                self.enter_round_result(tournament)
             elif choice == 0:
                 break
+
+    def enter_round_result(self, tournament):
+        """Manage the match result."""
+        current_round = tournament.current_round()
+        if not current_round:
+            self.tournament_view.show_no_round_started()
+            return
+        if current_round.end_time:
+            self.tournament_view.show_round_finished()
+            return
+        for each_match in current_round.match_list:
+            choice = self.tournament_view.ask_match_result(each_match)
+            if choice == 1:
+                each_match.set_match_score(each_match.match_score[0][0])
+            elif choice == 2:
+                each_match.set_match_score(each_match.match_score[1][0])
+            elif choice == 3:
+                each_match.set_match_score("draw")
+            elif choice == 0:
+                return
+            tournament.save()
+        current_round.set_end_time()
+        tournament.save()
+        self.tournament_view.show_round_finished()

@@ -79,6 +79,10 @@ class Tournament(BaseModel):
         else:
             raise ValueError("Impossible d'ajouter un nouveau tour, le tournoi est terminé")
 
+    def current_round(self):
+        """Return the current round or None if no round has started."""
+        return self.round_list[-1] if self.round_list else None
+
     def set_end_time(self):
         """Set the end time of the tournament."""
         self.end_time = datetime.now()

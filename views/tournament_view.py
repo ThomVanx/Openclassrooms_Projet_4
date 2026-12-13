@@ -45,12 +45,27 @@ class TournamentView(BaseView):
 
     def show_round_info(self, tournament):
         """Print the current round information."""
-        current_round = tournament.round_list[-1]
+        current_round = tournament.current_round()
         print(current_round.get_round_name())
         for each_match in current_round.match_list:
             player1 = each_match.match_score[0][0]
             player2 = each_match.match_score[1][0]
             print(f"{player1.last_name} {player1.first_name} against {player2.last_name} {player2.first_name}")
+        self.blank()
+
+    def show_no_round_started(self):
+        """Print a message if no round has started."""
+        print("No round has started yet.")
+        self.blank()
+
+    def show_round_finished(self):
+        """Print a message when the round is finished."""
+        print("Round finished.")
+        self.blank()
+
+    def show_round_not_finished(self):
+        """Print a message when the round is not finished."""
+        print("Round not finished.")
         self.blank()
 
     def ask_choice(self, tournament):
@@ -60,6 +75,19 @@ class TournamentView(BaseView):
         print("2. Register player")
         print("3. Remove player")
         print("4. Start next round")
+        print("5. Enter round result")
         print("0. Return")
         self.blank()
-        return self._ask_for_number("Select an option: ", 0, 4)
+        return self._ask_for_number("Select an option: ", 0, 5)
+
+    def ask_match_result(self, match):
+        """Ask the result of a match."""
+        player1 = match.match_score[0][0]
+        player2 = match.match_score[1][0]
+        print(f"{player1.last_name} {player1.first_name} against {player2.last_name} {player2.first_name}")
+        print()
+        print(f"1. {player1.last_name} {player1.first_name}")
+        print(f"2. {player2.last_name} {player2.first_name}")
+        print("3. Draw")
+        print("0. Return")
+        return self._ask_for_number("Winner: ", 0, 3)
