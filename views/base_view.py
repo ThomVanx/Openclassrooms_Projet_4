@@ -32,9 +32,9 @@ class BaseView:
         """Blank line"""
         print("")
 
-    def return_to_menu(self):
+    def go_back(self):
         """Display return to menu option."""
-        print("0. Return to menu")
+        print("0. Return")
         self.blank()
 
     def press_enter_to_exit(self):

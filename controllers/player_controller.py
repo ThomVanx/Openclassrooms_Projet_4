@@ -27,7 +27,7 @@ class PlayerController:
         """Change the selected player information."""
         players_list = Player.load_all()
         self.player_view.show_players(players_list)
-        self.player_view.return_to_menu()
+        self.player_view.go_back()
         user_input = self.player_view.select_player_number(0, len(players_list))
         self.player_view.blank()
         if user_input != 0:
@@ -42,7 +42,7 @@ class PlayerController:
         """Remove the selected player from player list."""
         players_list = Player.load_all()
         self.player_view.show_players(players_list)
-        self.player_view.return_to_menu()
+        self.player_view.go_back()
         user_input = self.player_view.select_player_number(0, len(players_list))
         self.player_view.blank()
         if user_input != 0:

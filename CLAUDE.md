@@ -57,9 +57,11 @@ views/         # affichage et saisie (print, input), aucune logique métier
   base_view.py        # BaseView : _ask_not_empty, _ask_for_number(question, minimum=0, maximum=None), return_to_menu
   main_menu_view.py   # MainMenuView : ask_choice(), show_invalid_choice()
   player_view.py      # PlayerView(BaseView) : saisie, liste numérotée, select_player_number, confirmations
-  tournament_view.py  # TournamentView(BaseView) : saisie d'un tournoi, liste numérotée (show_tournaments)
+  tournament_view.py  # TournamentView(BaseView) : saisie d'un tournoi, liste, sous-menu, tour, résultats, classement
+  report_view.py      # ReportView(BaseView) : menu des rapports, show_tournament_dates, show_rounds
 controllers/   # enchaîne les actions : appelle les vues, les modèles, la sauvegarde
   main_controller.py  # MainController : boucle du menu principal (run)
+  report_controller.py # ReportController : sous-menu des 5 rapports de la spec (manage_report)
 storage/       # lecture et écriture des fichiers JSON (write_json, read_json, read_all_json(folder))
 data/          # fichiers de données générés (ignoré par git)
 main.py        # point d'entrée : MainController().run() sous if __name__ == "__main__"
@@ -143,4 +145,4 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 5. Créer un tournoi · 6. Lister les tournois · 0. Quitter
 
 ## À venir
-- Rapports, README et rapport flake8-html. Le cours détaillé est dans le doc « Projet 4 – Cours pour terminer ».
+- README et rapport flake8-html (étape 9 du cours). Le cours détaillé est dans le doc « Projet 4 – Cours pour terminer ».

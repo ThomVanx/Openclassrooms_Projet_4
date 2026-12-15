@@ -22,7 +22,6 @@ class TournamentView(BaseView):
             for number, tournament in enumerate(tournaments, start=1):
                 print(f"{number}. {tournament.name} - {tournament.place} - "
                       f"{tournament.description} - {tournament.start_time.strftime('%d/%m/%Y %H:%M')}")
-        self.return_to_menu()
 
     def tournament_saved(self):
         """Print confirmation when a tournament has been added to the database."""
@@ -77,8 +76,7 @@ class TournamentView(BaseView):
         print("4. Start next round")
         print("5. Enter round result")
         print("6. Ranking")
-        print("0. Return")
-        self.blank()
+        self.go_back()
         return self._ask_for_number("Select an option: ", 0, 6)
 
     def ask_match_result(self, match):
@@ -90,7 +88,7 @@ class TournamentView(BaseView):
         print(f"1. {player1.last_name} {player1.first_name}")
         print(f"2. {player2.last_name} {player2.first_name}")
         print("3. Draw")
-        print("0. Return")
+        self.go_back()
         return self._ask_for_number("Winner: ", 0, 3)
 
     def show_finished(self):

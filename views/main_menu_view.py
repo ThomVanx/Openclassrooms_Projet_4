@@ -15,6 +15,7 @@ class MainMenuView(BaseView):
         print("5. Create tournament")
         print("6. Show tournaments")
         print("7. Select tournament")
+        print("8. Reports")
         print("0. Quit")
         print("")
-        return self._ask_for_number("Select an option: ", 0, 7)
+        return self._ask_for_number("Select an option: ", 0, 8)

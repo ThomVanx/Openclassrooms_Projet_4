@@ -34,6 +34,7 @@ class TournamentController:
             players_list = Player.load_all()
             tournaments_list = Tournament.load_all(players_list)
             self.tournament_view.show_tournaments(tournaments_list)
+            self.tournament_view.go_back()
             user_input = self.tournament_view.select_tournament_number(0, len(tournaments_list))
             self.tournament_view.blank()
             if user_input != 0:
@@ -47,7 +48,7 @@ class TournamentController:
         if tournament.round_number_now == 0:
             unregistered_player_list = [player for player in players_list if player not in tournament.player_list]
             self.player_view.show_players(unregistered_player_list)
-            self.tournament_view.return_to_menu()
+            self.tournament_view.go_back()
             user_input = self.player_view.select_player_number(0, len(unregistered_player_list))
             if user_input != 0:
                 selected_player = unregistered_player_list[user_input - 1]
@@ -61,7 +62,7 @@ class TournamentController:
         """Unregister a player from the tournament."""
         if tournament.round_number_now == 0:
             self.player_view.show_players(tournament.player_list)
-            self.tournament_view.return_to_menu()
+            self.tournament_view.go_back()
             user_input = self.player_view.select_player_number(0, len(tournament.player_list))
             if user_input != 0:
                 tournament.remove_player(user_input - 1)
