@@ -9,6 +9,9 @@ Projet de formation : Tom apprend Python et la POO en le construisant lui-même.
   Guider avec des questions, des indices et des retours sur ce qu'il propose.
 - Avancer **un seul point à la fois**, avec des messages courts.
 - Expliquer le *pourquoi* des corrections, pas seulement le *quoi*.
+- **Chaque nouveau concept Python** (ex. : `lambda`, tuple, `key=`) est expliqué dès qu'il apparaît : à quoi il sert,
+  comment lire sa syntaxe morceau par morceau, son équivalent avec ce que Tom connaît déjà, et ce que Python fait
+  « en coulisses », étape par étape, sur un exemple.
 - Expliquer un concept avec un **exemple concret sans rapport avec le projet**, et montrer son résultat
   expliqué (sans demander à Tom de l'exécuter). Tom l'applique ensuite lui-même dans son code.
 - Avancer par **petites fonctionnalités complètes de bout en bout** (vue → contrôleur → modèle → sauvegarde),
@@ -92,7 +95,11 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 - `TournamentController` : create_tournament, show_tournaments_list, select_tournament_from_list (charge les joueurs
   UNE fois et les transmet), manage_tournament(tournament, players_list) = sous-menu (voir, inscrire, désinscrire,
   lancer le tour suivant). Inscriptions bloquées dès que `round_number_now > 0`.
-- `Tournament.matchmaking()` : copie mélangée des joueurs, paires deux par deux (premier tour).
+- `Tournament.sorted_players()` (mélange puis tri par points) et `Tournament.matchmaking()` : premier joueur restant
+  associé au premier adversaire pas encore rencontré, plan B sinon. Sert pour tous les tours.
+- `Tournament.current_round()`, `is_finished()`, `ranking()` (paires (joueur, points) triées par points puis nom).
+- Résultats saisis match par match (`enter_round_result`), tour clos par `set_end_time`, tournoi clos et classement
+  affiché après le dernier tour. `start_next_round` refuse si le tournoi est fini ou le tour en cours pas terminé.
 
 ## Décisions de conception
 - **Une info à un seul endroit** : le score d'un joueur et ses adversaires sont *calculés* à partir des matchs, jamais stockés.
@@ -136,5 +143,4 @@ sandbox.py     # brouillon de tests manuels, hors programme final (ignoré par g
 5. Créer un tournoi · 6. Lister les tournois · 0. Quitter
 
 ## À venir
-- Saisir les résultats et terminer un tour, algorithme des paires par points (tours 2+), fin du tournoi et classement,
-  rapports, README et rapport flake8-html. Le cours détaillé est dans le doc « Projet 4 – Cours pour terminer ».
+- Rapports, README et rapport flake8-html. Le cours détaillé est dans le doc « Projet 4 – Cours pour terminer ».

@@ -83,6 +83,19 @@ class Tournament(BaseModel):
         """Return the current round or None if no round has started."""
         return self.round_list[-1] if self.round_list else None
 
+    def is_finished(self):
+        """Return True or False whether the tournament is finished or not."""
+        current_round = self.current_round()
+        if self.round_number_now == self.round_number_max and current_round and current_round.end_time:
+            return True
+        else:
+            return False
+
+    def ranking(self):
+        """Return a list of player with their score, ranked from high to low."""
+        scores = [(each_player, self.calculate_player_score(each_player)) for each_player in self.player_list]
+        return sorted(scores, key=lambda pair: (-pair[1], pair[0].last_name))
+
     def set_end_time(self):
         """Set the end time of the tournament."""
         self.end_time = datetime.now()

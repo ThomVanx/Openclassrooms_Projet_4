@@ -76,9 +76,10 @@ class TournamentView(BaseView):
         print("3. Remove player")
         print("4. Start next round")
         print("5. Enter round result")
+        print("6. Ranking")
         print("0. Return")
         self.blank()
-        return self._ask_for_number("Select an option: ", 0, 5)
+        return self._ask_for_number("Select an option: ", 0, 6)
 
     def ask_match_result(self, match):
         """Ask the result of a match."""
@@ -91,3 +92,16 @@ class TournamentView(BaseView):
         print("3. Draw")
         print("0. Return")
         return self._ask_for_number("Winner: ", 0, 3)
+
+    def show_finished(self):
+        """Display a message when the tournament is finished"""
+        print("The tournament is finished.")
+        self.blank()
+
+    def show_ranking(self, rankings):
+        """Display the players scores and ranks."""
+        print("---RANKING---")
+        for number, ranking in enumerate(rankings, start=1):
+            print(f"{number}. {ranking[0].last_name} {ranking[0].first_name}: {ranking[1]:g}")
+        self.blank()
+        self.press_enter_to_exit()

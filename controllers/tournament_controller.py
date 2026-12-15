@@ -59,10 +59,10 @@ class TournamentController:
 
     def unregister_player(self, tournament):
         """Unregister a player from the tournament."""
-        self.player_view.show_players(tournament.player_list)
-        self.tournament_view.return_to_menu()
-        user_input = self.player_view.select_player_number(0, len(tournament.player_list))
         if tournament.round_number_now == 0:
+            self.player_view.show_players(tournament.player_list)
+            self.tournament_view.return_to_menu()
+            user_input = self.player_view.select_player_number(0, len(tournament.player_list))
             if user_input != 0:
                 tournament.remove_player(user_input - 1)
                 tournament.save()
@@ -72,6 +72,10 @@ class TournamentController:
 
     def start_next_round(self, tournament):
         """Start the next round of the tournament."""
+        if tournament.is_finished():
+            self.tournament_view.show_finished()
+            self.tournament_view.show_ranking(tournament.ranking())
+            return
         current_round = tournament.current_round()
         if current_round and not current_round.end_time:
             self.tournament_view.show_round_not_finished()
@@ -101,6 +105,8 @@ class TournamentController:
                 self.start_next_round(tournament)
             elif choice == 5:
                 self.enter_round_result(tournament)
+            elif choice == 6:
+                self.tournament_view.show_ranking(tournament.ranking())
             elif choice == 0:
                 break
 
@@ -127,3 +133,8 @@ class TournamentController:
         current_round.set_end_time()
         tournament.save()
         self.tournament_view.show_round_finished()
+        if tournament.is_finished():
+            tournament.set_end_time()
+            tournament.save()
+            self.tournament_view.show_finished()
+            self.tournament_view.show_ranking(tournament.ranking())
