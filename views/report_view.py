@@ -25,9 +25,9 @@ class ReportView(BaseView):
             for each_match in each_round.match_list:
                 player1 = each_match.match_score[0][0]
                 player2 = each_match.match_score[1][0]
-                player1_str = f"  {player1.last_name} {player1.first_name} ({each_match.match_score[0][1]:g})"
-                player2_str = f"  {player2.last_name} {player2.first_name} ({each_match.match_score[1][1]:g})"
-                print(f"{player1_str} VS {player2_str}")
+                player1_str = f"{player1.last_name} {player1.first_name} ({each_match.match_score[0][1]:g})"
+                player2_str = f"{player2.last_name} {player2.first_name} ({each_match.match_score[1][1]:g})"
+                print(f"  {player1_str} VS {player2_str}")
 
     def ask_choice(self):
         """Display the reports menu and its choices."""

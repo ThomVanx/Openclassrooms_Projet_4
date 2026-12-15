@@ -27,7 +27,7 @@ class ReportController:
         return sorted(players, key=lambda player: (player.last_name.lower(), player.first_name.lower()))
 
     def manage_report(self):
-        """Manage the reports"""
+        """Manage the reports."""
         while True:
             player_list = Player.load_all()
             tournaments = Tournament.load_all(player_list)
